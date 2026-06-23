@@ -1,0 +1,2434 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>RT-kalkulator – UG / Skytetid SE-75</title>
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="RT-kalkulator" />
+  <meta name="description" content="RT-kalkulator for UG, curie-min og skytetid SE-75 D4." />
+<style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #1c2333;
+      --border: #30363d;
+      --border2: #21262d;
+      --text: #e6edf3;
+      --muted: #7d8590;
+      --accent: #f0b429;
+      --accent2: #e67e22;
+      --ok: #3fb950;
+      --okbg: rgba(63,185,80,.12);
+      --okborder: rgba(63,185,80,.3);
+      --bad: #f85149;
+      --badbg: rgba(248,81,73,.12);
+      --badborder: rgba(248,81,73,.3);
+      --info: #58a6ff;
+      --infobg: rgba(88,166,255,.1);
+      --infoborder: rgba(88,166,255,.3);
+      --warn: #f0b429;
+      --warnbg: rgba(240,180,41,.1);
+      --warnborder: rgba(240,180,41,.3);
+      --radius: 14px;
+      --radius-sm: 8px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    html[data-theme="light"],
+    body[data-theme="light"] {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface2: #eef2f7;
+      --border: #cfd7e3;
+      --border2: #e1e7ef;
+      --text: #111827;
+      --muted: #667085;
+      --accent: #b7791f;
+      --accent2: #c05621;
+      --ok: #137333;
+      --okbg: rgba(19,115,51,.10);
+      --okborder: rgba(19,115,51,.25);
+      --bad: #c5221f;
+      --badbg: rgba(197,34,31,.10);
+      --badborder: rgba(197,34,31,.25);
+      --info: #1a73e8;
+      --infobg: rgba(26,115,232,.08);
+      --infoborder: rgba(26,115,232,.22);
+      --warn: #a16207;
+      --warnbg: rgba(161,98,7,.10);
+      --warnborder: rgba(161,98,7,.25);
+    }
+
+    html[data-theme="light"] body {
+      background: var(--bg) !important;
+      color: var(--text) !important;
+    }
+
+    html[data-theme="light"] .topbar,
+    html[data-theme="light"] .tabs-bar,
+    html[data-theme="light"] .card,
+    html[data-theme="light"] .alert,
+    html[data-theme="light"] .table-scroll,
+    html[data-theme="light"] .result,
+    html[data-theme="light"] .lang-dropdown,
+    html[data-theme="light"] .source-chip,
+    html[data-theme="light"] .creator-chip,
+    html[data-theme="light"] .dim-filter-chip,
+    html[data-theme="light"] .stat-pill {
+      background-color: var(--surface) !important;
+      color: var(--text) !important;
+      border-color: var(--border) !important;
+    }
+
+    html[data-theme="light"] .tabs-bar,
+    html[data-theme="light"] .tab.active,
+    html[data-theme="light"] .dim-group {
+      background-color: var(--surface2) !important;
+    }
+
+    html[data-theme="light"] input,
+    html[data-theme="light"] select,
+    html[data-theme="light"] textarea,
+    html[data-theme="light"] .lang-btn,
+    html[data-theme="light"] .theme-btn,
+    html[data-theme="light"] .filter-btn,
+    html[data-theme="light"] .ghost-btn {
+      background-color: #ffffff !important;
+      color: var(--text) !important;
+      border-color: var(--border) !important;
+    }
+
+    html[data-theme="light"] table th {
+      background-color: #e9eef6 !important;
+      color: #475467 !important;
+    }
+
+    html[data-theme="light"] table td {
+      background-color: #ffffff !important;
+      color: var(--text) !important;
+      border-color: var(--border2) !important;
+    }
+
+    html[data-theme="light"] .dim-group td,
+    html[data-theme="light"] tr.dim-group td {
+      background-color: #e9eef6 !important;
+      color: var(--accent) !important;
+    }
+
+    html[data-theme="light"] .card-desc,
+    html[data-theme="light"] label,
+    html[data-theme="light"] .muted,
+    html[data-theme="light"] .help-text {
+      color: var(--muted) !important;
+    }
+
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 15px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 52px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+    .logo {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--accent);
+      letter-spacing: .03em;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .logo span { color: var(--muted); font-weight: 400; }
+    .topbar-divider { flex: 1; }
+    .source-chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--warnbg);
+      border: 1px solid var(--warnborder);
+      color: var(--warn);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* TABS */
+    .tabs-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+    .tabs-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0;
+    }
+    .tab {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 14px 18px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color .15s, border-color .15s;
+      white-space: nowrap;
+      letter-spacing: .02em;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* MAIN */
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    /* PANEL */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ALERT BANNER */
+    .alert {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--warnbg);
+      border: 1px solid var(--warnborder);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: var(--warn);
+    }
+    .alert-icon { font-size: 18px; flex-shrink: 0; line-height: 1.2; }
+    .alert strong { display: block; font-weight: 700; margin-bottom: 3px; }
+
+    /* SECTION LABEL */
+    .section-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    /* GRID */
+    .grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+    /* CARD */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    .card h2 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .card-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--infobg);
+      border: 1px solid var(--infoborder);
+      color: var(--info);
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    /* FIELDS */
+    .fields { display: grid; gap: 14px; }
+    .fields.cols-2 { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+    .fields.cols-3 { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .input-wrap { position: relative; }
+    input[type=text], input[type=number], input {
+      width: 100%;
+      height: 46px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 15px;
+      padding: 0 40px 0 14px;
+      transition: border-color .15s;
+      -webkit-appearance: none;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--info);
+      box-shadow: 0 0 0 3px rgba(88,166,255,.12);
+    }
+    input.error {
+      border-color: var(--bad) !important;
+      box-shadow: 0 0 0 3px rgba(248,81,73,.12) !important;
+    }
+    .unit {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .field-error {
+      font-size: 11px;
+      color: var(--bad);
+      margin-top: 4px;
+      min-height: 15px;
+      font-family: var(--mono);
+    }
+
+    /* SEP */
+    .sep { height: 1px; background: var(--border2); margin: 18px 0; }
+
+    /* RESULTS */
+    .result-stack { display: grid; gap: 8px; }
+    .result {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-family: var(--mono);
+      font-size: 13px;
+      min-height: 44px;
+    }
+    .result .r-label { color: inherit; opacity: .75; font-size: 12px; }
+    .result .r-value { font-size: 15px; font-weight: 700; }
+    .result.ok { background: var(--okbg); border-color: var(--okborder); color: var(--ok); }
+    .result.bad { background: var(--badbg); border-color: var(--badborder); color: var(--bad); }
+    .result.info { background: var(--infobg); border-color: var(--infoborder); color: var(--info); }
+    .result.warn { background: var(--warnbg); border-color: var(--warnborder); color: var(--warn); }
+    .result.neutral { background: var(--surface2); border-color: var(--border); color: var(--muted); }
+
+    /* UG LIMIT SELECTOR */
+    .limit-toggle {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .limit-btn {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .limit-btn:hover { border-color: var(--info); color: var(--info); }
+    .limit-btn.active { background: var(--infobg); border-color: var(--infoborder); color: var(--info); }
+    .limit-auto-badge {
+      font-size: 11px;
+      background: var(--okbg);
+      border: 1px solid var(--okborder);
+      color: var(--ok);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-weight: 600;
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all .15s;
+      min-height: 40px;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--border); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #0d1117; }
+    .btn.primary:hover { background: #e0a820; }
+    .btn.danger { background: var(--badbg); border-color: var(--badborder); color: var(--bad); }
+    .btn.danger:hover { background: rgba(248,81,73,.2); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+
+    /* SHOOTING TABLE */
+    .table-scroll { overflow-x: hidden; -webkit-overflow-scrolling: auto; border-radius: var(--radius-sm); border: 1px solid var(--border2); margin-top: 16px; max-width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 13px; min-width: 0; }
+    th {
+      background: var(--surface2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 11px 14px; border-bottom: 1px solid var(--border2); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr.dim-group td {
+      background: var(--surface2);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-top: 1px solid var(--border);
+    }
+    tr:hover td { background: rgba(255,255,255,.02); }
+    .time-strong { color: var(--ok); font-weight: 700; font-size: 14px; }
+    .time-warn { color: var(--warn); font-weight: 700; font-size: 14px; }
+
+    .shoot-table {
+      table-layout: fixed;
+      width: 100%;
+      font-size: 12px;
+    }
+    .shoot-table th,
+    .shoot-table td {
+      padding: 10px 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .shoot-table th:nth-child(1), .shoot-table td:nth-child(1) { width: 16%; }
+    .shoot-table th:nth-child(2), .shoot-table td:nth-child(2) { width: 22%; }
+    .shoot-table th:nth-child(3), .shoot-table td:nth-child(3) { width: 22%; }
+    .shoot-table th:nth-child(4), .shoot-table td:nth-child(4) { width: 23%; }
+    .shoot-table th:nth-child(5), .shoot-table td:nth-child(5) { width: 17%; }
+    .shoot-table .time-strong,
+    .shoot-table .time-warn { font-size: 12px; }
+    @media (max-width: 420px) {
+      .shoot-table { font-size: 11px; }
+      .shoot-table th, .shoot-table td { padding: 9px 5px; }
+      .shoot-table th { font-size: 9px; letter-spacing: .04em; }
+    }
+
+    /* INCH BUTTONS */
+    .inch-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .inch-btn {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s;
+      min-height: 36px;
+    }
+    .inch-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .inch-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0d1117;
+      font-weight: 900;
+      box-shadow: 0 0 0 3px rgba(240,180,41,.25);
+    }
+    .inch-btn.active::after {
+      content: ' ✓';
+      font-size: 11px;
+    }
+
+    /* FORMULA CARDS */
+    .formula-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .formula-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .formula-card h3 { font-size: 14px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+    .formula-card .symbols { font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 12px; }
+    .formula-card .formula-line {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--warnbg);
+      border: 1px solid var(--warnborder);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-top: 12px;
+    }
+
+    /* STATUS PILL */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .status-pill.ok { background: var(--okbg); color: var(--ok); border: 1px solid var(--okborder); }
+    .status-pill.bad { background: var(--badbg); color: var(--bad); border: 1px solid var(--badborder); }
+
+    /* COPY MSG */
+    .copy-msg {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ok);
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    /* FILTER BAR */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .filter-bar input { flex: 1; min-width: 160px; }
+
+    /* ADD ROW CARD */
+    .add-row-section {
+      margin-top: 20px;
+      background: var(--surface2);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .add-row-section h3 { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .add-row-section .card-desc { margin-bottom: 14px; }
+
+    /* LIMIT INFO BOX */
+    .limit-info {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--infobg);
+      border: 1px solid var(--infoborder);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--info);
+      font-family: var(--mono);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .limit-info strong { font-weight: 700; }
+
+
+    .creator-chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: rgba(88,166,255,.10);
+      border: 1px solid rgba(88,166,255,.28);
+      color: var(--info);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+    body {
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      overflow-x: hidden;
+      width: 100%;
+    }
+    button, input { font-size: 16px; }
+    button { touch-action: manipulation; }
+    .table-scroll { -webkit-overflow-scrolling: touch; }
+    .topbar, .tabs-bar {
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
+    }
+
+    @media (min-width: 768px) and (max-width: 1180px) {
+      .wrap { max-width: 100%; padding: 20px 18px 70px; }
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fields.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tab { padding: 16px 20px; font-size: 14px; }
+      .btn, .inch-btn { min-height: 44px; }
+      .result { min-height: 48px; }
+    }
+
+    @media (orientation: landscape) and (min-width: 900px) and (max-width: 1366px) {
+      .wrap { max-width: 1280px; }
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 700px) {
+      .creator-chip { display: none; }
+      .source-chip { font-size: 10px; padding: 4px 8px; }
+    }
+
+
+    /* ESTIMATE PANEL */
+    .estimate-note {
+      background: var(--warnbg);
+      border: 1px solid var(--warnborder);
+      color: var(--warn);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .calc-chain {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .chain-step {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    select {
+      width: 100%;
+      height: 46px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 15px;
+      padding: 0 14px;
+      -webkit-appearance: none;
+    }
+    select:focus {
+      outline: none;
+      border-color: var(--info);
+      box-shadow: 0 0 0 3px rgba(88,166,255,.12);
+    }
+
+
+    .language-menu {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .lang-btn {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .theme-btn {
+      min-width: 82px;
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      min-width: 76px;
+    }
+    .theme-btn:active,
+    .lang-btn:active {
+      transform: translateY(1px);
+    }
+
+    .theme-select {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      min-width: 94px;
+      -webkit-appearance: none;
+      appearance: none;
+      text-align: center;
+    }
+    .lang-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      min-width: 145px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+      padding: 6px;
+      z-index: 300;
+    }
+    .lang-dropdown[hidden] { display: none !important; }
+    .lang-dropdown button {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-weight: 700;
+    }
+    .lang-dropdown button:hover {
+      background: var(--surface2);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 600px) {
+      .topbar-inner { height: 48px; }
+      .logo { font-size: 12px; }
+      .wrap { padding: 14px 12px 60px; }
+      .card { padding: 16px; }
+      .fields.cols-3 { grid-template-columns: 1fr 1fr; }
+      input { font-size: 16px !important; } /* prevent zoom on iOS */
+      .result { font-size: 12px; padding: 10px 12px; }
+      .result .r-value { font-size: 13px; }
+      th, td { padding: 9px 10px; font-size: 12px; }
+    }
+
+    @media (max-width: 400px) {
+      .fields.cols-3 { grid-template-columns: 1fr; }
+      .fields.cols-2 { grid-template-columns: 1fr; }
+    }
+
+    /* ANIMATIONS */
+    .panel.active { animation: fadeIn .2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .result { transition: background .2s, border-color .2s, color .2s; }
+
+    /* SUMMARY ROW */
+    .summary-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .summary-chip {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .summary-chip strong { color: var(--text); }
+
+    /* EMPTY */
+    .empty-row td { color: var(--muted); text-align: center; padding: 24px; font-style: italic; }
+
+    /* CUSTOM ROW TAG */
+    .custom-tag {
+      font-size: 10px;
+      background: var(--warnbg);
+      border: 1px solid var(--warnborder);
+      color: var(--warn);
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      font-weight: 700;
+    }
+  
+/* Robust lys/mørk modus */
+html[data-theme="light"], body[data-theme="light"] {
+  --bg: #f3f5f8 !important;
+  --surface: #ffffff !important;
+  --surface2: #eef2f7 !important;
+  --border: #cfd7e3 !important;
+  --border2: #e1e7ef !important;
+  --text: #111827 !important;
+  --muted: #667085 !important;
+  --accent: #b7791f !important;
+  --accent2: #c05621 !important;
+  --ok: #137333 !important;
+  --okbg: rgba(19,115,51,.10) !important;
+  --okborder: rgba(19,115,51,.25) !important;
+  --bad: #c5221f !important;
+  --badbg: rgba(197,34,31,.10) !important;
+  --badborder: rgba(197,34,31,.25) !important;
+  --info: #1a73e8 !important;
+  --infobg: rgba(26,115,232,.08) !important;
+  --infoborder: rgba(26,115,232,.22) !important;
+  --warn: #a16207 !important;
+  --warnbg: rgba(161,98,7,.10) !important;
+  --warnborder: rgba(161,98,7,.25) !important;
+}
+html[data-theme="light"] body { background:#f3f5f8 !important; color:#111827 !important; }
+html[data-theme="light"] .topbar,
+html[data-theme="light"] .tabs-bar,
+html[data-theme="light"] .card,
+html[data-theme="light"] .alert,
+html[data-theme="light"] .result,
+html[data-theme="light"] .table-scroll,
+html[data-theme="light"] .lang-dropdown,
+html[data-theme="light"] .source-chip,
+html[data-theme="light"] .creator-chip,
+html[data-theme="light"] .dim-filter-chip,
+html[data-theme="light"] .stat-pill {
+  background:#ffffff !important;
+  color:#111827 !important;
+  border-color:#cfd7e3 !important;
+}
+html[data-theme="light"] .tabs-bar,
+html[data-theme="light"] .tab.active,
+html[data-theme="light"] tr.dim-group td {
+  background:#eef2f7 !important;
+}
+html[data-theme="light"] input,
+html[data-theme="light"] select,
+html[data-theme="light"] textarea,
+html[data-theme="light"] button,
+html[data-theme="light"] .lang-btn,
+html[data-theme="light"] .theme-btn {
+  background:#ffffff !important;
+  color:#111827 !important;
+  border-color:#cfd7e3 !important;
+}
+html[data-theme="light"] table th {
+  background:#e9eef6 !important;
+  color:#475467 !important;
+}
+html[data-theme="light"] table td {
+  background:#ffffff !important;
+  color:#111827 !important;
+  border-color:#e1e7ef !important;
+}
+html[data-theme="light"] label,
+html[data-theme="light"] .card-desc,
+html[data-theme="light"] .muted,
+html[data-theme="light"] .help-text {
+  color:#667085 !important;
+}
+
+
+/* Lys/mørk bryter uten avhengighet til JavaScript */
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+.theme-switch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.theme-switch-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  min-width: 82px;
+  text-align: center;
+  display: inline-block;
+}
+.theme-switch .theme-light { display: none; }
+.theme-switch input:checked + .theme-switch-label .theme-dark { display: none; }
+.theme-switch input:checked + .theme-switch-label .theme-light { display: inline; }
+
+/* Når bryteren er på: sett lyse variabler på hele siden */
+html:has(#theme_toggle:checked),
+body:has(#theme_toggle:checked) {
+  --bg: #f3f5f8 !important;
+  --surface: #ffffff !important;
+  --surface2: #eef2f7 !important;
+  --border: #cfd7e3 !important;
+  --border2: #e1e7ef !important;
+  --text: #111827 !important;
+  --muted: #667085 !important;
+  --accent: #b7791f !important;
+  --accent2: #c05621 !important;
+  --ok: #137333 !important;
+  --okbg: rgba(19,115,51,.10) !important;
+  --okborder: rgba(19,115,51,.25) !important;
+  --bad: #c5221f !important;
+  --badbg: rgba(197,34,31,.10) !important;
+  --badborder: rgba(197,34,31,.25) !important;
+  --info: #1a73e8 !important;
+  --infobg: rgba(26,115,232,.08) !important;
+  --infoborder: rgba(26,115,232,.22) !important;
+  --warn: #a16207 !important;
+  --warnbg: rgba(161,98,7,.10) !important;
+  --warnborder: rgba(161,98,7,.25) !important;
+}
+
+html:has(#theme_toggle:checked) body {
+  background:#f3f5f8 !important;
+  color:#111827 !important;
+}
+html:has(#theme_toggle:checked) .topbar,
+html:has(#theme_toggle:checked) .tabs-bar,
+html:has(#theme_toggle:checked) .card,
+html:has(#theme_toggle:checked) .alert,
+html:has(#theme_toggle:checked) .result,
+html:has(#theme_toggle:checked) .table-scroll,
+html:has(#theme_toggle:checked) .lang-dropdown,
+html:has(#theme_toggle:checked) .source-chip,
+html:has(#theme_toggle:checked) .creator-chip,
+html:has(#theme_toggle:checked) .dim-filter-chip,
+html:has(#theme_toggle:checked) .stat-pill {
+  background:#ffffff !important;
+  color:#111827 !important;
+  border-color:#cfd7e3 !important;
+}
+html:has(#theme_toggle:checked) .tabs-bar,
+html:has(#theme_toggle:checked) .tab.active,
+html:has(#theme_toggle:checked) tr.dim-group td {
+  background:#eef2f7 !important;
+}
+html:has(#theme_toggle:checked) input,
+html:has(#theme_toggle:checked) select,
+html:has(#theme_toggle:checked) textarea,
+html:has(#theme_toggle:checked) button,
+html:has(#theme_toggle:checked) .lang-btn,
+html:has(#theme_toggle:checked) .theme-switch-label {
+  background:#ffffff !important;
+  color:#111827 !important;
+  border-color:#cfd7e3 !important;
+}
+html:has(#theme_toggle:checked) table th {
+  background:#e9eef6 !important;
+  color:#475467 !important;
+}
+html:has(#theme_toggle:checked) table td {
+  background:#ffffff !important;
+  color:#111827 !important;
+  border-color:#e1e7ef !important;
+}
+html:has(#theme_toggle:checked) label,
+html:has(#theme_toggle:checked) .card-desc,
+html:has(#theme_toggle:checked) .muted,
+html:has(#theme_toggle:checked) .help-text {
+  color:#667085 !important;
+}
+
+
+    @media (max-width: 520px) {
+      .topbar { padding: 0 8px; }
+      .topbar-inner { gap: 6px; }
+      .creator-chip { display: none; }
+      .source-chip { font-size: 10px; padding: 4px 8px; }
+      .logo { font-size: 13px; }
+    }
+
+
+    .source-short { display: none; }
+    @media (max-width: 520px) {
+      .topbar { padding: 0 8px; }
+      .topbar-inner { gap: 6px; }
+      .creator-chip { display: none !important; }
+      .source-chip { font-size: 10px; padding: 4px 8px; flex: 0 0 auto; }
+      .source-full { display: none; }
+      .source-short { display: inline; }
+      .logo { font-size: 13px; }
+    }
+
+
+    .dev-credit-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 6px 10px;
+      letter-spacing: .02em;
+      white-space: nowrap;
+    }
+    .dev-credit-bar::before {
+      content: "✦ ";
+      color: var(--accent);
+    }
+    @media (max-width: 520px) {
+      .dev-credit-bar {
+        display: block;
+        font-size: 11px;
+        padding: 5px 8px;
+      }
+      .creator-chip {
+        display: none !important;
+      }
+    }
+
+</style>
+  <link rel="manifest" href="manifest.webmanifest" />
+
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">RT<span>/</span>KALK</div>
+    <div class="topbar-divider"></div>
+    <div class="language-menu">
+      <button id="lang_btn" class="lang-btn" type="button" onclick="rtToggleLanguage(); return false;">🇳🇴 NO</button>
+    </div>
+    <label class="theme-switch" title="Bytt mellom mørk og lys modus">
+      <input id="theme_toggle" type="checkbox" aria-label="Bytt mellom mørk og lys modus">
+      <span class="theme-switch-label"><span class="theme-dark">🌙 Mørk</span><span class="theme-light">☀️ Lys</span></span>
+    </label>
+    <div class="source-chip"><span class="source-full">⚠ Verifiser mot prosedyre</span><span class="source-short">⚠ Prosedyre</span></div>
+  </div>
+</div>
+
+<div class="dev-credit-bar">Utviklet av Kristoffer Austrheim</div>
+
+<div class="tabs-bar">
+  <div class="tabs-inner">
+    <button class="tab active" data-tab="calc">Kalkulator</button>
+    <button class="tab" data-tab="shooting">Skytetid SE-75</button>
+    <button class="tab" data-tab="estimate">Estimert skytetid</button>
+    <button class="tab" data-tab="formulas">Formler / logikk</button>
+    <button class="tab" data-tab="disclaimer">Ansvar / bruk</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ===== KALKULATOR ===== -->
+  <section id="calc" class="panel active">
+
+    <div class="alert">
+      <div class="alert-icon">⚠</div>
+      <div>
+        <strong>Grenseverdi for UG er automatisk</strong>
+        Tykkelse ≤ 51 mm → grense 0,51 mm &nbsp;·&nbsp; Tykkelse &gt; 51 mm → grense 0,76 mm. Kalkulatoren henter korrekt grense automatisk fra tykkelse-feltet.
+      </div>
+    </div>
+
+    <div class="section-label">Geometrisk uskarphet</div>
+    <div class="grid grid-2" style="margin-bottom:20px">
+
+      <!-- UG AVSTAND -->
+      <div class="card">
+        <div class="card-head">
+          <h2>UG – Avstand</h2>
+          <div class="card-badge">SF × D / (A − D)</div>
+        </div>
+        <p class="card-desc">Geometrisk uskarphet basert på diameter og SFD-avstand.</p>
+        <div class="fields cols-3">
+          <div>
+            <label>Brennflekk (SF)</label>
+            <div class="input-wrap">
+              <input id="ugd_sf" value="3.524" inputmode="decimal">
+            </div>
+            <div class="field-error" id="ugd_sf_err"></div>
+          </div>
+          <div>
+            <label>Diameter (D)</label>
+            <div class="input-wrap">
+              <input id="ugd_d" value="" placeholder="t.d. 33.4" inputmode="decimal">
+              <span class="unit">mm</span>
+            </div>
+            <div class="field-error" id="ugd_d_err"></div>
+          </div>
+          <div>
+            <label>SFD-avstand (A)</label>
+            <div class="input-wrap">
+              <input id="ugd_a" value="" placeholder="t.d. 500" inputmode="decimal">
+              <span class="unit">mm</span>
+            </div>
+            <div class="field-error" id="ugd_a_err"></div>
+          </div>
+        </div>
+        <div class="sep"></div>
+        <div class="result-stack" id="ugd_results"></div>
+      </div>
+
+      <!-- UG KONTAKT -->
+      <div class="card">
+        <div class="card-head">
+          <h2>UG – Kontakt</h2>
+          <div class="card-badge">SF × T / (A − T)</div>
+        </div>
+        <p class="card-desc">Geometrisk uskarphet basert på veggtykkelse og kildeposisjon.</p>
+        <div class="fields cols-3">
+          <div>
+            <label>Brennflekk (SF)</label>
+            <div class="input-wrap">
+              <input id="ugc_sf" value="3.524" inputmode="decimal">
+            </div>
+            <div class="field-error" id="ugc_sf_err"></div>
+          </div>
+          <div>
+            <label>Tykkelse T (én vegg)</label>
+            <div class="input-wrap">
+              <input id="ugc_t" value="" placeholder="t.d. 6.8" inputmode="decimal">
+              <span class="unit">mm</span>
+            </div>
+            <div class="field-error" id="ugc_t_err"></div>
+          </div>
+          <div>
+            <label>Avstand (A)</label>
+            <div class="input-wrap">
+              <input id="ugc_a" value="" placeholder="t.d. 172" inputmode="decimal">
+              <span class="unit">mm</span>
+            </div>
+            <div class="field-error" id="ugc_a_err"></div>
+          </div>
+        </div>
+        <div class="sep"></div>
+        <div class="result-stack" id="ugc_results"></div>
+      </div>
+    </div>
+
+    <div class="section-label">Curie-min justering</div>
+    <div class="grid grid-2" style="margin-bottom:20px">
+
+      <!-- SVERTNING -->
+      <div class="card">
+        <h2 style="margin-bottom:4px">Ny Curie-min – svertning</h2>
+        <p class="card-desc">Juster curie-min for ønsket optisk tetthet.</p>
+        <div class="fields cols-3">
+          <div>
+            <label>Gammel curie min</label>
+            <input id="sv_old" value="" placeholder="t.d. 50" inputmode="decimal">
+            <div class="field-error" id="sv_old_err"></div>
+          </div>
+          <div>
+            <label>Nåværende svertning</label>
+            <input id="sv_now" value="" placeholder="t.d. 1.9" inputmode="decimal">
+            <div class="field-error" id="sv_now_err"></div>
+          </div>
+          <div>
+            <label>Ønsket svertning</label>
+            <input id="sv_want" value="3.00" inputmode="decimal">
+            <div class="field-error" id="sv_want_err"></div>
+          </div>
+        </div>
+        <div class="sep"></div>
+        <div class="result-stack" id="sv_results"></div>
+      </div>
+
+      <!-- AVSTAND -->
+      <div class="card">
+        <h2 style="margin-bottom:4px">Ny Curie-min – avstand</h2>
+        <p class="card-desc">Juster curie-min ved endring av SFD-avstand (invers-kvadrat).</p>
+        <div class="fields cols-3">
+          <div>
+            <label>Gammel curie min</label>
+            <input id="av_old" value="" placeholder="t.d. 50" inputmode="decimal">
+            <div class="field-error" id="av_old_err"></div>
+          </div>
+          <div>
+            <label>Nåværende avstand</label>
+            <div class="input-wrap">
+              <input id="av_now" value="" placeholder="t.d. 500" inputmode="decimal">
+              <span class="unit">mm</span>
+            </div>
+            <div class="field-error" id="av_now_err"></div>
+          </div>
+          <div>
+            <label>Ønsket avstand</label>
+            <div class="input-wrap">
+              <input id="av_want" value="" placeholder="t.d. 300" inputmode="decimal">
+              <span class="unit">mm</span>
+            </div>
+            <div class="field-error" id="av_want_err"></div>
+          </div>
+        </div>
+        <div class="sep"></div>
+        <div class="result-stack" id="av_results"></div>
+      </div>
+    </div>
+
+    <div class="section-label">Tid fra curie-min</div>
+    <div class="card">
+      <h2 style="margin-bottom:4px">Curie-min → Tid</h2>
+      <p class="card-desc">Regner ut skytetid basert på curie-min og kildeaktivitet. Tid = (Cmin / Ci) × 60</p>
+      <div class="fields cols-2">
+        <div>
+          <label>Curie-min (Cmin)</label>
+          <input id="tid_cm" value="" placeholder="t.d. 330" inputmode="decimal">
+          <div class="field-error" id="tid_cm_err"></div>
+        </div>
+        <div>
+          <label>Aktivitet (Ci)</label>
+          <input id="tid_c" value="" placeholder="t.d. 20" inputmode="decimal">
+          <div class="field-error" id="tid_c_err"></div>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="grid grid-2">
+        <div class="result-stack" id="tid_results"></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===== SKYTETID ===== -->
+  <section id="shooting" class="panel">
+
+    <div class="alert">
+      <div class="alert-icon">ℹ</div>
+      <div>
+        <strong>Tabellen er basert på SF = 3.524 (Se-75) og D4-film</strong>
+        Avstander er beregnet for at UG skal være innenfor grensen. Legg inn aktivitet i Ci for å regne ut praktisk skytetid. På iPad kan appen legges til på Hjem-skjerm fra Safari.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:4px">Skytetid SE-75 – analog film</h2>
+      <p class="card-desc">Tabellbasert oversikt. Legg inn aktivitet og filtrer på dimensjon.</p>
+
+      <div class="filter-bar">
+        <div style="flex:1;min-width:140px">
+          <label>Aktivitet</label>
+          <div class="input-wrap">
+            <input id="shoot_ci" value="20" placeholder="Ci" inputmode="decimal">
+            <span class="unit">Ci</span>
+          </div>
+          <div class="field-error" id="shoot_ci_err"></div>
+        </div>
+        <div style="flex:2;min-width:160px">
+          <label>Søk / filter</label>
+          <input id="shoot_filter" placeholder='t.d. 2", Sch.40, Kontakt'>
+        </div>
+      </div>
+
+      <div class="section-label">Hurtigfilter på dimensjon</div>
+      <div class="inch-buttons" id="shoot_dim_buttons"></div>
+
+      <div class="actions">
+        <button class="btn" type="button" onclick="shootingDimFilters.clear(); renderShootingDimButtons(); renderShootingTable()">Nullstill filter</button>
+      </div>
+
+      <div id="shoot_summary" style="margin-top:12px"></div>
+
+      <div id="shoot_table_area">
+        <div class="table-scroll">
+          <table class="shoot-table">
+            <thead>
+              <tr>
+                <th>Tommer</th>
+                <th>Sch</th>
+                <th>Avstand</th>
+                <th>Tid min</th>
+                <th>Cmin</th>
+              </tr>
+            </thead>
+            <tbody id="shoot_table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="add-row-section">
+      <h3>Legg til ny rad</h3>
+      <p class="card-desc">Legg inn verifiserte skytetider. Disse lagres lokalt i nettleseren.</p>
+      <div class="fields cols-3">
+        <div>
+          <label>Dimensjon</label>
+          <input id="new_dim" placeholder='t.d. 3"'>
+          <div class="field-error" id="new_dim_err"></div>
+        </div>
+        <div>
+          <label>Tykkelse / schedule</label>
+          <input id="new_thick" placeholder="t.d. Sch.40">
+          <div class="field-error" id="new_thick_err"></div>
+        </div>
+        <div>
+          <label>Avstand / plassering</label>
+          <input id="new_dist" placeholder="t.d. Kontakt / 600mm">
+          <div class="field-error" id="new_dist_err"></div>
+        </div>
+        <div>
+          <label>Cmin D4</label>
+          <input id="new_cmin" placeholder="t.d. 715" inputmode="decimal">
+          <div class="field-error" id="new_cmin_err"></div>
+        </div>
+        <div>
+          <label>Notat (valgfritt)</label>
+          <input id="new_note" placeholder="Valfritt">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" type="button" onclick="addCustomShootingRow()">+ Legg til rad</button>
+        <button class="btn" type="button" onclick="exportCustomRows()">Eksporter</button>
+        <button class="btn danger" type="button" onclick="clearCustomRows()">Slett egne rader</button>
+      </div>
+      <div id="custom_rows_msg" class="copy-msg"></div>
+    </div>
+  </section>
+
+
+  <!-- ===== ESTIMERT SKYTETID ===== -->
+  <section id="estimate" class="panel">
+
+    <div class="alert">
+      <div class="alert-icon">🧮</div>
+      <div>
+        <strong>Estimert skytetid frå referansepunkt</strong>
+        Velg en kjent/verifisert D4-verdi fra tabellen som ankerpunkt. Kalkulatoren skalerer for ny tykkelse, ny avstand, filmfaktor og aktivitet. Dette er et estimat og må verifiseres ved første bruk på ny geometri.
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom:20px">
+      <div class="card">
+        <div class="card-head">
+          <h2>Referanse</h2>
+          <div class="card-badge">D4-tabell → ankerpunkt</div>
+        </div>
+        <p class="card-desc">Velg nærmeste kjente rad fra tabellen. Fyll inn referansetykkelse og referanseavstand for denne raden.</p>
+
+        <div class="fields cols-2">
+          <div style="grid-column:1 / -1">
+            <label>Referanserad</label>
+            <select id="est_ref_row"></select>
+          </div>
+          <div>
+            <label>Ref. Cmin D4</label>
+            <input id="est_ref_cmin" value="" inputmode="decimal">
+            <div class="field-error" id="est_ref_cmin_err"></div>
+          </div>
+          <div>
+            <label>Ref. tykkelse</label>
+            <div class="input-wrap">
+              <input id="est_ref_t" value="" placeholder="t.d. 6.8" inputmode="decimal">
+              <span class="unit">mm</span>
+            </div>
+            <div class="field-error" id="est_ref_t_err"></div>
+          </div>
+          <div>
+            <label>Ref. avstand / SFD</label>
+            <div class="input-wrap">
+              <input id="est_ref_sfd" value="" placeholder="t.d. 500" inputmode="decimal">
+              <span class="unit">mm</span>
+            </div>
+            <div class="field-error" id="est_ref_sfd_err"></div>
+          </div>
+          <div>
+            <label>HVT Se-75</label>
+            <div class="input-wrap">
+              <input id="est_hvt" value="3.5" inputmode="decimal">
+              <span class="unit">mm</span>
+            </div>
+            <div class="field-error" id="est_hvt_err"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Nytt skudd</h2>
+          <div class="card-badge">estimat</div>
+        </div>
+        <p class="card-desc">Legg inn ny tykkelse, ny avstand og dagens aktivitet.</p>
+
+        <div class="fields cols-2">
+          <div>
+            <label>Ny tykkelse</label>
+            <div class="input-wrap">
+              <input id="est_new_t" value="" placeholder="t.d. 10.0" inputmode="decimal">
+              <span class="unit">mm</span>
+            </div>
+            <div class="field-error" id="est_new_t_err"></div>
+          </div>
+          <div>
+            <label>Ny avstand / SFD</label>
+            <div class="input-wrap">
+              <input id="est_new_sfd" value="" placeholder="t.d. 600" inputmode="decimal">
+              <span class="unit">mm</span>
+            </div>
+            <div class="field-error" id="est_new_sfd_err"></div>
+          </div>
+          <div>
+            <label>Aktivitet</label>
+            <div class="input-wrap">
+              <input id="est_ci" value="" placeholder="t.d. 20" inputmode="decimal">
+              <span class="unit">Ci</span>
+            </div>
+            <div class="field-error" id="est_ci_err"></div>
+          </div>
+          <div>
+            <label>Ønsket svertning</label>
+            <input id="est_density" value="3.00" inputmode="decimal">
+            <div class="field-error" id="est_density_err"></div>
+          </div>
+          <div>
+            <label>Film</label>
+            <select id="est_film">
+              <option value="D4" selected>D4 (Agfa Structurix)</option>
+              <option value="D2">D2</option>
+              <option value="D3">D3</option>
+              <option value="D5">D5</option>
+              <option value="D7">D7 referanse</option>
+              <option value="D8">D8</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Resultat</h2>
+        <div class="card-badge">skaleringsbasert</div>
+      </div>
+      <div class="estimate-note">
+        <strong>Merk:</strong> Denne funksjonen bruker referanseverdi fra tabellen og skalerer med HVT, avstand² og filmfaktor. Den erstattar ikkje eksponeringsdiagram/prosedyre, men kan vere nyttig når de mangler full tabell.
+      </div>
+      <div class="grid grid-2">
+        <div class="result-stack" id="est_results"></div>
+        <div class="calc-chain" id="est_chain"></div>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ===== FORMLAR ===== -->
+  <section id="formulas" class="panel">
+
+    <div class="section-label">Formlar</div>
+    <div class="formula-grid" style="margin-bottom:20px">
+      <div class="formula-card">
+        <h3>UG – avstand</h3>
+        <div class="symbols">
+          <strong style="color:var(--text)">SF</strong> = brennflekk<br>
+          <strong style="color:var(--text)">D</strong> = rørdiameter<br>
+          <strong style="color:var(--text)">A</strong> = SFD-avstand (kilde → film)
+        </div>
+        <div class="formula-line">UG = (SF × D) / (A − D)</div>
+      </div>
+      <div class="formula-card">
+        <h3>UG – kontakt</h3>
+        <div class="symbols">
+          <strong style="color:var(--text)">SF</strong> = brennflekk<br>
+          <strong style="color:var(--text)">T</strong> = veggtykkelse (én vegg)<br>
+          <strong style="color:var(--text)">A</strong> = avstand (kilde → film)
+        </div>
+        <div class="formula-line">UG = (SF × T) / (A − T)</div>
+      </div>
+      <div class="formula-card">
+        <h3>Ny Cmin – svertning</h3>
+        <div class="symbols">
+          Skalerer curie-min proporsjonalt med<br>forholdet mellom ønsket og nåværende OD
+        </div>
+        <div class="formula-line">Ny = gammel × (ønsket / nåværende)</div>
+      </div>
+      <div class="formula-card">
+        <h3>Ny Cmin – avstand</h3>
+        <div class="symbols">
+          Invers-kvadratlov.<br>Dobbel avstand = fire ganger Cmin.
+        </div>
+        <div class="formula-line">Ny = gammel × (ønsket² / no²)</div>
+      </div>
+      <div class="formula-card">
+        <h3>Skytetid</h3>
+        <div class="symbols">
+          <strong style="color:var(--text)">Cmin</strong> = curie-minutt<br>
+          <strong style="color:var(--text)">Ci</strong> = aktivitet i Curie
+        </div>
+        <div class="formula-line">Sek = (Cmin / Ci) × 60</div>
+      </div>
+      <div class="formula-card">
+        <h3>Grenseverdier UG</h3>
+        <div class="symbols">
+          Automatisk valg basert på tykkelse
+        </div>
+        <div class="formula-line">T ≤ 51 mm → grense 0,51 mm</div>
+        <div class="formula-line" style="margin-top:6px">T &gt; 51 mm → grense 0,76 mm</div>
+      </div>
+
+      <div class="formula-card">
+        <h3>Estimert skytetid</h3>
+        <div class="symbols">
+          Bruker kjent D4 Cmin som ankerpunkt.<br>
+          Skalerer for tykkelse, avstand, film og svertning.
+        </div>
+        <div class="formula-line">Cmin₂ = Cmin₁ × 2^((t₂−t₁)/HVT) × (SFD₂/SFD₁)²</div>
+      </div>
+    </div>
+
+    <div class="section-label">Logikk</div>
+    <div class="grid grid-2">
+      <div class="card">
+        <h2 style="margin-bottom:10px">Statusregel</h2>
+        <p style="color:var(--muted);font-size:13px;line-height:1.6">
+          Dersom UG &lt; grenseverdi → <span class="status-pill ok">OK</span><br>
+          Dersom UG ≥ grenseverdi → <span class="status-pill bad">IKKE OK</span><br><br>
+          Appen viser minste avstand som trengst for å komme innenfor grensa:
+          <br><br>
+          <span style="font-family:var(--mono);font-size:13px;color:var(--accent)">A_min = base + (SF × base / grense)</span>
+          <br><br>
+          For avstand-kalkulator bruker appen diameter som base.<br>For kontakt bruker appen veggtykkelse som base.
+        </p>
+      </div>
+      <div class="card">
+        <h2 style="margin-bottom:10px">Kildeverdier</h2>
+        <p style="color:var(--muted);font-size:13px;line-height:1.6">
+          Standard brennflekk Se-75: <span style="font-family:var(--mono);color:var(--accent)">3.524 mm</span><br>
+          Standard brennflekk Ir-192: <span style="font-family:var(--mono);color:var(--info)">2.0 mm</span><br><br>
+          Skytetid-tabellen er basert på SF = 3.524.<br>
+          Curie-min-verdier er hentet fra D4-tabell og er for analog film.<br><br>
+          <span style="color:var(--warn)">⚠ Tabellverdier bør verifiseres mot gjeldende prosedyre.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===== ANSVAR / BRUK ===== -->
+  <section id="disclaimer" class="panel">
+    <div class="alert">
+      <div class="alert-icon">⚠</div>
+      <div>
+        <strong>Støtteverktøy – ikke en erstatning for prosedyre</strong>
+        RT-kalkulatoren er laget for å hjelpe med beregninger, kontroll og planlegging. Resultater må alltid verifiseres mot gjeldende prosedyre, teknikk, standard, kunde-/prosjektkrav og faglig vurdering før bruk i arbeid eller rapportering.
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h2 style="margin-bottom:10px">Viktig før bruk</h2>
+        <p style="color:var(--muted);font-size:13px;line-height:1.7">
+          • Kontroller alltid inndata før du bruker resultatet.<br>
+          • Skytetider og estimater må verifiseres ved første bruk på ny geometri.<br>
+          • Lokale prosedyrer og krav går alltid foran appens beregninger.<br>
+          • Appen kan inneholde lokale/egne tabellverdier som må kvalitetssikres av bruker.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-bottom:10px">Lokal lagring</h2>
+        <p style="color:var(--muted);font-size:13px;line-height:1.7">
+          Egendefinerte skytetider lagres lokalt i nettleseren/appens lokale lagring på enheten. Data sendes ikke til en server av denne appen.
+        </p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2 style="margin-bottom:10px">Personvern</h2>
+      <p style="color:var(--muted);font-size:13px;line-height:1.7">
+        Denne versjonen bruker ingen innlogging, ingen reklame, ingen analyseverktøy og sender ingen persondata. Se personvernerklæring.
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // ── UTILS ──────────────────────────────────────────────────────────────────
+  const $ = id => document.getElementById(id);
+
+  function n(v) {
+    if (v == null) return NaN;
+    const s = String(v).replace(',', '.').trim();
+    if (s === '') return NaN;
+    return Number(s);
+  }
+
+  function f(v, d = 2) {
+    return Number.isFinite(v) ? v.toFixed(d) : '—';
+  }
+
+  function secondsToMinSec(sec) {
+    if (!Number.isFinite(sec)) return '—';
+    const totalTenths = Math.round(sec * 10);
+    const m = Math.floor(totalTenths / 600);
+    const tenthsLeft = totalTenths - (m * 600);
+    const seconds = tenthsLeft / 10;
+    const sTxt = seconds.toFixed(1).replace('.0', '');
+    if (m <= 0) return sTxt + ' sek';
+    return m + ' min ' + sTxt.padStart(4, '0') + ' sek';
+  }
+
+  function secondsToMinutesCompact(sec) {
+    if (!Number.isFinite(sec)) return '—';
+    const min = sec / 60;
+    let txt = min < 1 ? min.toFixed(2) : (min < 10 ? min.toFixed(2) : min.toFixed(1));
+    txt = txt.replace(/\.0+$/, '').replace(/(\.\d*[1-9])0+$/, '$1');
+    return txt + ' min';
+  }
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { return false; }
+  }
+
+  // ── RESULT BUILDER ────────────────────────────────────────────────────────
+  function makeResult(label, value, cls = 'neutral') {
+    return `<div class="result ${cls}">
+      <span class="r-label">${label}</span>
+      <span class="r-value">${value}</span>
+    </div>`;
+  }
+
+  function setResults(containerId, html) {
+    const el = $(containerId);
+    if (el) el.innerHTML = html;
+  }
+
+  // ── INPUT VALIDATION ──────────────────────────────────────────────────────
+  function setErr(id, msg) {
+    const el = $(id + '_err');
+    const inp = $(id);
+    if (el) el.textContent = msg;
+    if (inp) {
+      if (msg) inp.classList.add('error');
+      else inp.classList.remove('error');
+    }
+  }
+
+  function clearErr(id) { setErr(id, ''); }
+
+  function validateNum(id, label, opts = {}) {
+    const val = n($(id)?.value);
+    clearErr(id);
+    if (!Number.isFinite(val)) {
+      if (opts.required !== false) setErr(id, `${label} mangler`);
+      return NaN;
+    }
+    if (opts.min !== undefined && val <= opts.min) {
+      setErr(id, `${label} må være > ${opts.min}`);
+      return NaN;
+    }
+    if (opts.gt !== undefined && val <= opts.gt) {
+      setErr(id, `${label} må være > ${opts.gt} mm`);
+      return NaN;
+    }
+    return val;
+  }
+
+  // ── UG LOGIC ──────────────────────────────────────────────────────────────
+  function ugLimit(base) {
+    // base = diameter (avstand) or tykkelse (kontakt)
+    return base > 51 ? 0.76 : 0.51;
+  }
+
+  function calcUG(sf, base, avstand) {
+    if (!Number.isFinite(sf) || !Number.isFinite(base) || !Number.isFinite(avstand)) return null;
+    if (avstand <= base) return null;
+    const sum = sf * base;
+    const ug = sum / (avstand - base);
+    const limit = ugLimit(base);
+    const ok = ug < limit;
+    const reqA = base + (sum / limit);
+    const delta = Math.max(0, reqA - avstand);
+    return { sum, ug, limit, ok, reqA, delta };
+  }
+
+  function renderUG(containerId, sfId, baseId, distId, baseLabel) {
+    const sf = validateNum(sfId, 'SF', { min: 0 });
+    const base = validateNum(baseId, baseLabel, { min: 0 });
+    const dist = validateNum(distId, 'Avstand', { min: 0 });
+
+    if (!Number.isFinite(sf) || !Number.isFinite(base) || !Number.isFinite(dist)) {
+      setResults(containerId, makeResult('Fyll inn alle felt', '—', 'neutral'));
+      return;
+    }
+
+    if (dist <= base) {
+      setErr(distId, `Avstand må være > ${base} mm`);
+      setResults(containerId, makeResult('Avstand for liten', '—', 'bad'));
+      return;
+    }
+    clearErr(distId);
+
+    const r = calcUG(sf, base, dist);
+    if (!r) { setResults(containerId, makeResult('Ugyldig input', '—', 'bad')); return; }
+
+    const limitLabel = base > 51 ? '0,76 mm (t > 51 mm)' : '0,51 mm (t ≤ 51 mm)';
+    const statusTxt = r.ok ? '✓ OK / innenfor' : '✗ IKKE OK / utenfor';
+    const reqTxt = r.ok
+      ? `Min. avstand for grensen: ${f(r.reqA)} mm`
+      : `Øk avstand til ≥ ${f(r.reqA)} mm &nbsp;(+${f(r.delta)} mm)`;
+
+    setResults(containerId,
+      makeResult('SF × ' + baseLabel, f(r.sum, 3) + ' mm', 'neutral') +
+      makeResult('Grenseverdi (auto)', limitLabel, 'info') +
+      makeResult('UG', f(r.ug, 3) + ' mm', r.ok ? 'ok' : 'bad') +
+      makeResult('Status', statusTxt, r.ok ? 'ok' : 'bad') +
+      makeResult('Avstandskrav', reqTxt, r.ok ? 'info' : 'warn')
+    );
+  }
+
+  // ── SVERTNING ─────────────────────────────────────────────────────────────
+  function calcSvertning() {
+    const old = validateNum('sv_old', 'Gammel Cmin', { min: 0 });
+    const now = validateNum('sv_now', 'Nåværende svertning', { min: 0 });
+    const want = validateNum('sv_want', 'Ønsket svertning', { min: 0 });
+
+    if (!Number.isFinite(old) || !Number.isFinite(now) || !Number.isFinite(want)) {
+      setResults('sv_results', makeResult('Fyll inn alle felt', '—', 'neutral')); return;
+    }
+    if (now === 0) {
+      setErr('sv_now', 'Kan ikke være 0');
+      setResults('sv_results', makeResult('Divisjon med null', '—', 'bad')); return;
+    }
+    const newCm = old * (want / now);
+    setResults('sv_results',
+      makeResult('Ny curie-min', f(newCm, 2), 'ok') +
+      makeResult('Endring', (newCm > old ? '+' : '') + f(newCm - old, 2) + ' Cmin', newCm > old ? 'warn' : 'info')
+    );
+  }
+
+  // ── AVSTAND ───────────────────────────────────────────────────────────────
+  function calcAvstand() {
+    const old = validateNum('av_old', 'Gammel Cmin', { min: 0 });
+    const now = validateNum('av_now', 'Nåværende avstand', { min: 0 });
+    const want = validateNum('av_want', 'Ønsket avstand', { min: 0 });
+
+    if (!Number.isFinite(old) || !Number.isFinite(now) || !Number.isFinite(want)) {
+      setResults('av_results', makeResult('Fyll inn alle felt', '—', 'neutral')); return;
+    }
+    if (now === 0) {
+      setErr('av_now', 'Kan ikke være 0');
+      setResults('av_results', makeResult('Divisjon med null', '—', 'bad')); return;
+    }
+    const newCm = old * ((want ** 2) / (now ** 2));
+    setResults('av_results',
+      makeResult('Ny curie-min', f(newCm, 2), 'ok') +
+      makeResult('Faktor', 'x' + f((want ** 2) / (now ** 2), 3), 'info')
+    );
+  }
+
+  // ── TID ──────────────────────────────────────────────────────────────────
+  function calcTid() {
+    const cm = validateNum('tid_cm', 'Curie-min', { min: 0 });
+    const ci = validateNum('tid_c', 'Curie', { min: 0 });
+
+    if (!Number.isFinite(cm) || !Number.isFinite(ci)) {
+      setResults('tid_results', makeResult('Fyll inn Cmin og Ci', '—', 'neutral')); return;
+    }
+    if (ci === 0) {
+      setErr('tid_c', 'Kan ikke være 0');
+      setResults('tid_results', makeResult('Divisjon med null', '—', 'bad')); return;
+    }
+    const sec = (cm / ci) * 60;
+    setResults('tid_results',
+      makeResult('Tid', f(sec, 1) + ' sek', 'ok') +
+      makeResult('', secondsToMinSec(sec), 'info')
+    );
+  }
+
+  // ── MAIN CALC ─────────────────────────────────────────────────────────────
+  function calc() {
+    renderUG('ugd_results', 'ugd_sf', 'ugd_d', 'ugd_a', 'D');
+    renderUG('ugc_results', 'ugc_sf', 'ugc_t', 'ugc_a', 'T');
+    calcSvertning();
+    calcAvstand();
+    calcTid();
+  }
+
+  // ── SHOOTING TABLE ────────────────────────────────────────────────────────
+  let shootingDimFilters = new Set();
+
+  // SE-75 / D4 table values copied from the reference image/table.
+  // Distance and Cmin values should match the original table unless manually corrected.
+  const SHOOTING_BASE_ROWS = [
+    {dim:'1/2"', thick:'Sch.80',  dist:'250mm',   cmin:96},
+    {dim:'1/2"', thick:'Sch.80',  dist:'200mm',   cmin:66},
+    {dim:'1/2"', thick:'Sch.160', dist:'200mm',   cmin:75},
+    {dim:'3/4"', thick:'Sch.40',  dist:'250mm',   cmin:76},
+    {dim:'3/4"', thick:'Sch.80',  dist:'250mm',   cmin:96},
+    {dim:'3/4"', thick:'Sch.160', dist:'250mm',   cmin:120},
+    {dim:'1"',   thick:'Sch.80',  dist:'250mm',   cmin:110},
+    {dim:'1"',   thick:'Sch.160', dist:'250mm',   cmin:140},
+    {dim:'1 1/2"',thick:'Sch.80', dist:'350mm',   cmin:230},
+    {dim:'1 1/2"',thick:'Sch.160',dist:'400mm',   cmin:405},
+    {dim:'2"',   thick:'Sch.10',  dist:'450mm',   cmin:286},
+    {dim:'2"',   thick:'Sch.40',  dist:'450mm',   cmin:330},
+    {dim:'2"',   thick:'Sch.80',  dist:'450mm',   cmin:378},
+    {dim:'2"',   thick:'Sch.160', dist:'450mm',   cmin:600},
+    {dim:'2"',   thick:'Sch.XXS', dist:'500mm',   cmin:880},
+    {dim:'3"',   thick:'Sch.10',  dist:'Kontakt', cmin:15},
+    {dim:'3"',   thick:'Sch.40',  dist:'Kontakt', cmin:25},
+    {dim:'3"',   thick:'Sch.40',  dist:'600mm',   cmin:715},
+    {dim:'3"',   thick:'Sch.80',  dist:'Kontakt', cmin:42},
+    {dim:'4"',   thick:'Sch.10',  dist:'Kontakt', cmin:25},
+    {dim:'4"',   thick:'Sch.40',  dist:'Kontakt', cmin:40},
+    {dim:'4"',   thick:'Sch.80',  dist:'Kontakt', cmin:50},
+    {dim:'6"',   thick:'Sch.10S', dist:'Senter',  cmin:8},
+    {dim:'6"',   thick:'Sch.10S', dist:'Kontakt', cmin:42},
+    {dim:'6"',   thick:'Sch.40',  dist:'Senter',  cmin:11},
+    {dim:'6"',   thick:'Sch.40',  dist:'Kontakt', cmin:75},
+    {dim:'6"',   thick:'Sch.80',  dist:'Kontakt', cmin:115},
+    {dim:'8"',   thick:'Sch.10S', dist:'Kontakt', cmin:88},
+    {dim:'8"',   thick:'Sch.40',  dist:'Kontakt', cmin:145},
+    {dim:'8"',   thick:'Sch.40',  dist:'Senter',  cmin:20},
+    {dim:'8"',   thick:'Sch.80',  dist:'Senter',  cmin:35},
+    {dim:'10"',  thick:'Sch.20',  dist:'Senter',  cmin:22},
+    {dim:'10"',  thick:'Sch.40',  dist:'Senter',  cmin:30},
+    {dim:'10"',  thick:'Sch.40',  dist:'Kontakt', cmin:300},
+    {dim:'12"',  thick:'Sch.40',  dist:'Kontakt', cmin:320},
+    {dim:'14"',  thick:'STD',     dist:'Kontakt', cmin:400},
+  ];
+
+  const CUSTOM_KEY = 'rt_custom_shooting_v2';
+  let SHOOTING_ROWS = [];
+
+  function readCustomRows() {
+    try { return JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function writeCustomRows(rows) { localStorage.setItem(CUSTOM_KEY, JSON.stringify(rows)); }
+  function refreshShootingRows() { SHOOTING_ROWS = [...SHOOTING_BASE_ROWS, ...readCustomRows()]; }
+
+  function shootingTimeForRow(row) {
+    const ci = n($('shoot_ci')?.value);
+    if (!Number.isFinite(ci) || ci <= 0) return { rawSec: NaN };
+    const rawSec = (row.cmin / ci) * 60;
+    return { rawSec };
+  }
+
+  function uniqueShootDims() {
+    return [...new Set(SHOOTING_ROWS.map(r => r.dim))];
+  }
+
+  function filteredShootingRows() {
+    const q = String($('shoot_filter')?.value || '').toLowerCase().trim();
+    return SHOOTING_ROWS.filter(r => {
+      if (shootingDimFilters.size > 0 && !shootingDimFilters.has(r.dim)) return false;
+      if (q && ![r.dim, r.thick, r.dist, r.cmin].join(' ').toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  // Store dims at module scope - avoids quote issues in data attributes with inch marks
+  let _currentDims = [];
+
+  function renderShootingDimButtons() {
+    const box = document.getElementById('shoot_dim_buttons');
+    if (!box) return;
+    _currentDims = uniqueShootDims();
+    box.innerHTML = _currentDims.map((dim, idx) => {
+      const active = shootingDimFilters.has(dim);
+      return '<button class="inch-btn ' + (active ? 'active' : '') + '" type="button" data-idx="' + idx + '">' + dim + '</button>';
+    }).join('');
+    box.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-idx'));
+        const dim = _currentDims[idx];
+        if (dim === undefined) return;
+        if (shootingDimFilters.has(dim)) shootingDimFilters.delete(dim);
+        else shootingDimFilters.add(dim);
+        renderShootingDimButtons();
+        renderShootingTable();
+      });
+    });
+  }
+
+  function showShootingTable() {
+    renderShootingTable();
+  }
+
+  function renderShootingTable() {
+    const tbody = $('shoot_table');
+    if (!tbody) return;
+    const rows = filteredShootingRows();
+    const ci = n($('shoot_ci')?.value);
+    const ciOk = Number.isFinite(ci) && ci > 0;
+
+    let lastDim = null;
+    let html = '';
+    rows.forEach(r => {
+      if (r.dim !== lastDim) {
+        lastDim = r.dim;
+        html += `<tr class="dim-group"><td colspan="5">${r.dim}</td></tr>`;
+      }
+      const t = shootingTimeForRow(r);
+      const timeStr = ciOk ? secondsToMinutesCompact(t.rawSec) : '—';
+      const timeCls = ciOk && Number.isFinite(t.rawSec) ? (t.rawSec > 300 ? 'time-warn' : 'time-strong') : '';
+      const customTag = r.custom ? '<span class="custom-tag">Egen</span>' : '';
+      html += `<tr>
+        <td>${r.dim}${customTag}</td>
+        <td>${r.thick}</td>
+        <td>${r.dist}</td>
+        <td class="${timeCls}">${timeStr}</td>
+        <td style="font-family:var(--mono)">${r.cmin}</td>
+      </tr>`;
+    });
+
+    if (!html) html = '<tr class="empty-row"><td colspan="6">Ingen treff.</td></tr>';
+    tbody.innerHTML = html;
+
+    // summary
+    const sumEl = $('shoot_summary');
+    if (sumEl) {
+      sumEl.innerHTML = `<div class="summary-row">
+        <div class="summary-chip"><strong>${rows.length}</strong> rader</div>
+        <div class="summary-chip">Aktivitet: <strong>${ciOk ? f(ci, 1) + ' Ci' : '—'}</strong></div>
+        <div class="summary-chip">Filter: <strong>${shootingDimFilters.size ? [...shootingDimFilters].join(', ') : 'alle'}</strong></div>
+      </div>`;
+    }
+  }
+
+  // ── ADD CUSTOM ROW ────────────────────────────────────────────────────────
+  function addCustomShootingRow() {
+    const dim   = $('new_dim')?.value.trim();
+    const thick = $('new_thick')?.value.trim();
+    const dist  = $('new_dist')?.value.trim();
+    const cminV = n($('new_cmin')?.value);
+    const note  = $('new_note')?.value.trim();
+
+    let valid = true;
+    ['new_dim','new_thick','new_dist','new_cmin'].forEach(id => {
+      const errEl = $(id + '_err');
+      if (errEl) errEl.textContent = '';
+      const inp = $(id);
+      if (inp) inp.classList.remove('error');
+    });
+
+    if (!dim)  { setErr('new_dim',  'Dimensjon mangler'); valid = false; }
+    if (!thick){ setErr('new_thick','Tykkelse mangler'); valid = false; }
+    if (!dist) { setErr('new_dist', 'Avstand mangler'); valid = false; }
+    if (!Number.isFinite(cminV) || cminV <= 0) {
+      setErr('new_cmin', 'Gyldig Cmin > 0 kreves'); valid = false;
+    }
+    if (!valid) return;
+
+    const row = { dim, thick, dist, cmin: cminV, note, custom: true, created: new Date().toISOString() };
+    const custom = readCustomRows();
+    custom.push(row);
+    writeCustomRows(custom);
+    refreshShootingRows();
+
+    ['new_dim','new_thick','new_dist','new_cmin','new_note'].forEach(id => {
+      const el = $(id);
+      if (el) el.value = '';
+    });
+
+    renderShootingDimButtons();
+    renderShootingTable();
+    populateEstimateRows();
+    showMsg('custom_rows_msg', '✓ Rad lagt til i tabell');
+  }
+
+  async function exportCustomRows() {
+    const rows = readCustomRows();
+    if (!rows.length) { showMsg('custom_rows_msg', 'Ingen egne rader å eksportere'); return; }
+    const lines = [['Dimensjon','Tykkelse','Avstand','Cmin D4','Notat','Opprettet'].join('\t')];
+    rows.forEach(r => lines.push([r.dim, r.thick, r.dist, r.cmin, r.note || '', r.created || ''].join('\t')));
+    const ok = await copyText(lines.join('\n'));
+    showMsg('custom_rows_msg', ok ? '✓ Kopiert til utklippstavle' : '✗ Klarte ikke å kopiere');
+  }
+
+  function clearCustomRows() {
+    if (!confirm('Slette alle egne skytetider? Standardtabellen blir beholdt.')) return;
+    writeCustomRows([]);
+    refreshShootingRows();
+    renderShootingDimButtons();
+    renderShootingTable();
+    populateEstimateRows();
+    showMsg('custom_rows_msg', '✓ Egne rader sletta');
+  }
+
+  function showMsg(id, msg, ms = 3000) {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = msg;
+    setTimeout(() => { el.textContent = ''; }, ms);
+  }
+
+
+  // ── ESTIMERT SKYTETID ─────────────────────────────────────────────────────
+  const FILM_FACTORS_SE75 = {
+    D2: 6.2,
+    D3: 3.7,
+    D4: 2.4,
+    D5: 1.6,
+    D7: 1.0,
+    D8: 0.5
+  };
+
+  function populateEstimateRows() {
+    const sel = $('est_ref_row');
+    if (!sel || !Array.isArray(SHOOTING_ROWS)) return;
+    const current = sel.value;
+    sel.innerHTML = SHOOTING_ROWS.map((r, idx) =>
+      `<option value="${idx}">${r.dim} · ${r.thick} · ${r.dist} · Cmin ${r.cmin}${r.custom ? ' · egen' : ''}</option>`
+    ).join('');
+    if (current && Number(current) < SHOOTING_ROWS.length) sel.value = current;
+    if (!sel.value && SHOOTING_ROWS.length) sel.value = '0';
+    loadEstimateReference();
+  }
+
+  function loadEstimateReference() {
+    const sel = $('est_ref_row');
+    if (!sel || !SHOOTING_ROWS.length) return;
+    const row = SHOOTING_ROWS[Number(sel.value)] || SHOOTING_ROWS[0];
+    if ($('est_ref_cmin')) $('est_ref_cmin').value = row.cmin ?? '';
+  }
+
+  function validateEstimateNumber(id, label, opts = {}) {
+    const val = n($(id)?.value);
+    clearErr(id);
+    if (!Number.isFinite(val)) {
+      if (opts.required !== false) setErr(id, `${label} mangler`);
+      return NaN;
+    }
+    if (opts.min !== undefined && val <= opts.min) {
+      setErr(id, `${label} må være > ${opts.min}`);
+      return NaN;
+    }
+    return val;
+  }
+
+  function calcEstimate() {
+    const refCmin = validateEstimateNumber('est_ref_cmin', 'Ref. Cmin', { min: 0 });
+    const refT = validateEstimateNumber('est_ref_t', 'Ref. tykkelse', { min: 0 });
+    const refSfd = validateEstimateNumber('est_ref_sfd', 'Ref. avstand', { min: 0 });
+    const hvt = validateEstimateNumber('est_hvt', 'HVT', { min: 0 });
+    const newT = validateEstimateNumber('est_new_t', 'Ny tykkelse', { min: 0 });
+    const newSfd = validateEstimateNumber('est_new_sfd', 'Ny avstand', { min: 0 });
+    const ci = validateEstimateNumber('est_ci', 'Aktivitet', { min: 0 });
+    const density = validateEstimateNumber('est_density', 'Svertning', { min: 0 });
+
+    if (![refCmin, refT, refSfd, hvt, newT, newSfd, ci, density].every(Number.isFinite)) {
+      setResults('est_results', makeResult('Fyll inn alle felt', '—', 'neutral'));
+      const chain = $('est_chain');
+      if (chain) chain.innerHTML = '';
+      return;
+    }
+
+    const film = $('est_film')?.value || 'D4';
+    const filmFactor = (FILM_FACTORS_SE75[film] || FILM_FACTORS_SE75.D4) / FILM_FACTORS_SE75.D4;
+    const thicknessFactor = 2 ** ((newT - refT) / hvt);
+    const distanceFactor = (newSfd / refSfd) ** 2;
+    const densityFactor = density / 3.0;
+
+    const cmin = refCmin * thicknessFactor * distanceFactor * filmFactor * densityFactor;
+    const sec = (cmin / ci) * 60;
+
+    setResults('est_results',
+      makeResult('Estimert Cmin', f(cmin, 2), 'ok') +
+      makeResult('Skytetid', secondsToMinSec(sec), 'ok') +
+      makeResult('Sekund', f(sec, 1) + ' sek', sec > 300 ? 'warn' : 'info') +
+      makeResult('Filmfaktor', 'x' + f(filmFactor, 3), 'info')
+    );
+
+    const chain = $('est_chain');
+    if (chain) {
+      chain.innerHTML = `
+        <div class="chain-step">Tykkelsefaktor: 2^((${f(newT,1)} − ${f(refT,1)}) / ${f(hvt,2)}) = x${f(thicknessFactor,3)}</div>
+        <div class="chain-step">Avstandsfaktor: (${f(newSfd,1)} / ${f(refSfd,1)})² = x${f(distanceFactor,3)}</div>
+        <div class="chain-step">Svertningsfaktor: ${f(density,2)} / 3.00 = x${f(densityFactor,3)}</div>
+        <div class="chain-step">Cmin: ${f(refCmin,2)} × ${f(thicknessFactor,3)} × ${f(distanceFactor,3)} × ${f(filmFactor,3)} × ${f(densityFactor,3)} = ${f(cmin,2)}</div>
+        <div class="chain-step">Tid: (${f(cmin,2)} / ${f(ci,2)} Ci) × 60 = ${f(sec,1)} sek</div>
+      `;
+    }
+  }
+
+
+
+  // ── LANGUAGE MENU ──────────────────────────────────────────────────────────
+  const TRANSLATIONS_EN = {
+    "personvernerklæring": "privacy policy",
+    "Denne versjonen bruker ingen innlogging, ingen reklame, ingen analyseverktøy og sender ingen persondata. Se": "This version uses no login, no ads, no analytics tools and does not transmit personal data. See",
+    "Personvern": "Privacy",
+    "Lokal lagring": "Local storage",
+    "Viktig før bruk": "Important before use",
+    "RT-kalkulatoren er laget for å hjelpe med beregninger, kontroll og planlegging. Resultater må alltid verifiseres mot gjeldende prosedyre, teknikk, standard, kunde-/prosjektkrav og faglig vurdering før bruk i arbeid eller rapportering.": "The RT calculator is made to assist with calculations, checks and planning. Results must always be verified against the applicable procedure, technique, standard, customer/project requirements and professional judgement before use in work or reporting.",
+    "Støtteverktøy – ikke en erstatning for prosedyre": "Support tool – not a replacement for procedure",
+    "Ansvar / bruk": "Disclaimer / use",
+    "RT-kalkulator – UG / Skytetid SE-75": "RT Calculator – UG / Exposure time SE-75",
+    "Kalkulator": "Calculator",
+    "Skytetid SE-75": "Exposure time SE-75",
+    "Estimert skytetid": "Estimated exposure time",
+    "Formler / logikk": "Formulas / logic",
+    "Laget av Kristoffer Austrheim": "Created by Kristoffer Austrheim",
+    "⚠ Verifiser mot prosedyre": "⚠ Verify against procedure",
+    "RT": "RT",
+    "KALK": "CALC",
+    "Grenseverdi for UG er automatisk": "UG limit value is automatic",
+    "Tykkelse ≤ 51 mm → grense 0,51 mm  ·  Tykkelse > 51 mm → grense 0,76 mm. Kalkulatoren henter korrekt grense automatisk fra tykkelse-feltet.": "Thickness ≤ 51 mm → limit 0.51 mm · Thickness > 51 mm → limit 0.76 mm. The calculator automatically selects the correct limit from the thickness field.",
+    "Geometrisk uskarphet": "Geometric unsharpness",
+    "UG – Avstand": "UG – Distance",
+    "UG – Kontakt": "UG – Contact",
+    "UG – avstand": "UG – distance",
+    "UG – kontakt": "UG – contact",
+    "Geometrisk uskarphet basert på diameter og SFD-avstand.": "Geometric unsharpness based on diameter and SFD distance.",
+    "Geometrisk uskarphet basert på veggtykkelse og kildeposisjon.": "Geometric unsharpness based on wall thickness and source position.",
+    "Brennflekk (SF)": "Focal spot (SF)",
+    "Diameter (D)": "Diameter (D)",
+    "SFD-avstand (A)": "SFD distance (A)",
+    "Avstand (A)": "Distance (A)",
+    "Tykkelse T (én vegg)": "Thickness T (single wall)",
+    "Avstand": "Distance",
+    "Tykkelse": "Thickness",
+    "Avstand / plassering": "Distance / placement",
+    "Cmin D4": "Cmin D4",
+    "Notat (valgfritt)": "Note (optional)",
+    "Aktivitet": "Activity",
+    "Aktivitet (Ci)": "Activity (Ci)",
+    "Søk / filter": "Search / filter",
+    "Hurtigfilter på dimensjon": "Quick dimension filter",
+    "Nullstill filter": "Clear filter",
+    "Curie-min justering": "Curie-min adjustment",
+    "Ny Curie-min – svertning": "New Curie-min – density",
+    "Ny Curie-min – avstand": "New Curie-min – distance",
+    "Ny Cmin – svertning": "New Cmin – density",
+    "Ny Cmin – avstand": "New Cmin – distance",
+    "Juster curie-min for ønsket optisk tetthet.": "Adjust Curie-min for desired optical density.",
+    "Juster curie-min ved endring av SFD-avstand (invers-kvadrat).": "Adjust Curie-min when SFD distance changes (inverse square).",
+    "Gammel curie min": "Old Curie-min",
+    "Nåværende svertning": "Current density",
+    "Ønsket svertning": "Desired density",
+    "Nåværende avstand": "Current distance",
+    "Ønsket avstand": "Desired distance",
+    "Tid fra curie-min": "Time from Curie-min",
+    "Curie-min → Tid": "Curie-min → Time",
+    "Regner ut skytetid basert på curie-min og kildeaktivitet. Tid = (Cmin / Ci) × 60": "Calculates exposure time from Curie-min and source activity. Time = (Cmin / Ci) × 60",
+    "Curie-min (Cmin)": "Curie-min (Cmin)",
+    "Skytetid SE-75 – analog film": "Exposure time SE-75 – analog film",
+    "Tabellen er basert på SF = 3.524 (Se-75) og D4-film": "The table is based on SF = 3.524 (Se-75) and D4 film",
+    "Avstander er beregnet for at UG skal være innenfor grensen. Legg inn aktivitet i Ci for å regne ut praktisk skytetid. På iPad kan appen legges til på Hjem-skjerm fra Safari.": "Distances are calculated so that UG stays within the limit. Enter activity in Ci to calculate practical exposure time. On iPad, the app can be added to the Home Screen from Safari.",
+    "Tabellbasert oversikt. Legg inn aktivitet og filtrer på dimensjon.": "Table-based overview. Enter activity and filter by dimension.",
+    "Legg til ny rad": "Add new row",
+    "Legg inn verifiserte skytetider. Disse lagres lokalt i nettleseren.": "Enter verified exposure times. These are stored locally in the browser.",
+    "+ Legg til rad": "+ Add row",
+    "Eksporter": "Export",
+    "Slett egne rader": "Delete custom rows",
+    "Egen": "Custom",
+    "Ingen egne rader å eksportere": "No custom rows to export",
+    "✓ Egne rader slettet": "✓ Custom rows deleted",
+    "✓ Rad lagt til i tabell": "✓ Row added to table",
+    "✓ Kopiert til utklippstavle": "✓ Copied to clipboard",
+    "✗ Klarte ikke å kopiere": "✗ Could not copy",
+    "Estimert skytetid frå referansepunkt": "Estimated exposure time from reference point",
+    "Estimert skytetid fra referansepunkt": "Estimated exposure time from reference point",
+    "Velg en kjent/verifisert D4-verdi fra tabellen som ankerpunkt. Kalkulatoren skalerer for ny tykkelse, ny avstand, filmfaktor og aktivitet. Dette er et estimat og må verifiseres ved første bruk på ny geometri.": "Choose a known/verified D4 value from the table as the anchor point. The calculator scales for new thickness, new distance, film factor and activity. This is an estimate and must be verified the first time it is used on a new geometry.",
+    "Referanse": "Reference",
+    "D4-tabell → ankerpunkt": "D4 table → anchor point",
+    "Velg nærmeste kjente rad fra tabellen. Fyll inn referansetykkelse og referanseavstand for denne raden.": "Choose the nearest known row from the table. Enter reference thickness and reference distance for that row.",
+    "Referanserad": "Reference row",
+    "Ref. Cmin D4": "Ref. Cmin D4",
+    "Ref. tykkelse": "Ref. thickness",
+    "Ref. avstand / SFD": "Ref. distance / SFD",
+    "Nytt skudd": "New exposure",
+    "Legg inn ny tykkelse, ny avstand og dagens aktivitet.": "Enter new thickness, new distance and today’s activity.",
+    "Ny tykkelse": "New thickness",
+    "Ny avstand / SFD": "New distance / SFD",
+    "Film": "Film",
+    "Resultat": "Result",
+    "skaleringsbasert": "scaling-based",
+    "Merk:": "Note:",
+    "Denne funksjonen bruker referanseverdi fra tabellen og skalerer med HVT, avstand² og filmfaktor. Den erstatter ikke eksponeringsdiagram/prosedyre, men kan være nyttig når dere mangler full tabell.": "This function uses a reference value from the table and scales it with HVT, distance² and film factor. It does not replace an exposure chart/procedure, but can be useful when a full table is not available.",
+    "Fyll inn alle felt": "Fill in all fields",
+    "Fyll inn Cmin og Ci": "Enter Cmin and Ci",
+    "Ref. Cmin": "Ref. Cmin",
+    "Tykkelsefaktor": "Thickness factor",
+    "Avstandsfaktor": "Distance factor",
+    "Svertningsfaktor": "Density factor",
+    "Filmfaktor": "Film factor",
+    "Estimert Cmin": "Estimated Cmin",
+    "Sekund": "Seconds",
+    "Skytetid": "Exposure time",
+    "Tid": "Time",
+    "Formler": "Formulas",
+    "= brennflekk": "= focal spot",
+    "= rørdiameter": "= pipe diameter",
+    "= SFD-avstand (kilde → film)": "= SFD distance (source → film)",
+    "= veggtykkelse (én vegg)": "= wall thickness (single wall)",
+    "= avstand (kilde → film)": "= distance (source → film)",
+    "Skalerer curie-min proporsjonalt med": "Scales Curie-min proportionally with",
+    "forholdet mellom ønsket og nåværende OD": "the ratio between desired and current OD",
+    "Invers-kvadratlov.": "Inverse square law.",
+    "Dobbel avstand = fire ganger Cmin.": "Double distance = four times Cmin.",
+    "= curie-minutt": "= Curie-minute",
+    "= aktivitet i Curie": "= activity in Curie",
+    "Grenseverdier UG": "UG limit values",
+    "Automatisk valg basert på tykkelse": "Automatic selection based on thickness",
+    "Bruker kjent D4 Cmin som ankerpunkt.": "Uses a known D4 Cmin as anchor point.",
+    "Skalerer for tykkelse, avstand, film og svertning.": "Scales for thickness, distance, film and density.",
+    "Statusregel": "Status rule",
+    "Dersom UG < grenseverdi →": "If UG < limit value →",
+    "Dersom UG ≥ grenseverdi →": "If UG ≥ limit value →",
+    "Appen viser minste avstand som trengst for å komme innenfor grensa:": "The app shows the minimum distance required to stay within the limit:",
+    "For avstand-kalkulator bruker appen diameter som base.": "For the distance calculator, the app uses diameter as the base.",
+    "For kontakt bruker appen veggtykkelse som base.": "For contact, the app uses wall thickness as the base.",
+    "Kildeverdier": "Source values",
+    "Standard brennflekk Se-75:": "Standard focal spot Se-75:",
+    "Standard brennflekk Ir-192:": "Standard focal spot Ir-192:",
+    "Skytetid-tabellen er basert på SF = 3.524.": "The exposure time table is based on SF = 3.524.",
+    "Curie-min-verdier er hentet fra D4-tabell og er for analog film.": "Curie-min values are taken from the D4 table and are for analog film.",
+    "⚠ Tabellverdier bør verifiseres mot gjeldende prosedyre.": "⚠ Table values should be verified against the applicable procedure.",
+    "SF × D": "SF × D",
+    "SF × T": "SF × T",
+    "Grenseverdi (auto)": "Limit value (auto)",
+    "Status": "Status",
+    "Avstandskrav": "Distance requirement",
+    "Avstand for liten": "Distance too small",
+    "Ugyldig input": "Invalid input",
+    "OK / innenfor": "OK / within limit",
+    "IKKE OK / utenfor": "NOT OK / outside limit",
+    "Min. avstand for grensen": "Min. distance for limit",
+    "Øk avstand til": "Increase distance to",
+    "Ny curie-min": "New Curie-min",
+    "Endring": "Change",
+    "Faktor": "Factor",
+    "Divisjon med null": "Division by zero",
+    "Fyll inn verdier": "Enter values",
+    "rader": "rows",
+    "Filter": "Filter",
+    "alle": "all",
+    "Ingen treff.": "No matches.",
+    "Aktivitet:": "Activity:",
+    "Opprettet": "Created",
+    "Notat": "Note",
+    "Gyldig Cmin > 0 kreves": "Valid Cmin > 0 required",
+    "Dimensjon mangler": "Dimension missing",
+    "Tykkelse mangler": "Thickness missing",
+    "Avstand mangler": "Distance missing",
+    "Kan ikke være 0": "Cannot be 0",
+    "må være": "must be",
+    "mangler": "missing"
+};
+  const PLACEHOLDERS_EN = {
+    "t.d. 33.4": "e.g. 33.4",
+    "t.d. 500": "e.g. 500",
+    "t.d. 6.8": "e.g. 6.8",
+    "t.d. 172": "e.g. 172",
+    "t.d. 50": "e.g. 50",
+    "t.d. 1.9": "e.g. 1.9",
+    "t.d. 300": "e.g. 300",
+    "t.d. 330": "e.g. 330",
+    "t.d. 20": "e.g. 20",
+    "t.d. 2\", Sch.40, Kontakt": "e.g. 2\", Sch.40, Contact",
+    "t.d. 3\"": "e.g. 3\"",
+    "t.d. Sch.40": "e.g. Sch.40",
+    "t.d. Kontakt / 600mm": "e.g. Contact / 600mm",
+    "t.d. 715": "e.g. 715",
+    "Valgfritt": "Optional",
+    "Lys": "Light",
+    "Mørk": "Dark",
+    "Ci": "Ci"
+};
+  let currentLang = localStorage.getItem('rt_lang') || 'no';
+
+  function walkTextNodes(root, callback) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const parent = node.parentElement;
+        if (!parent) return NodeFilter.FILTER_REJECT;
+        if (['SCRIPT','STYLE','TEXTAREA'].includes(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(callback);
+  }
+
+  function translatePage(lang) {
+    currentLang = lang || currentLang || 'no';
+
+    walkTextNodes(document.body, node => {
+      if (!node._rtNoText) node._rtNoText = node.nodeValue;
+      const original = node._rtNoText.trim();
+      const leading = node._rtNoText.match(/^\s*/)?.[0] || '';
+      const trailing = node._rtNoText.match(/\s*$/)?.[0] || '';
+      if (currentLang === 'en' && TRANSLATIONS_EN[original]) {
+        node.nodeValue = leading + TRANSLATIONS_EN[original] + trailing;
+      } else if (currentLang === 'no') {
+        node.nodeValue = node._rtNoText;
+      }
+    });
+
+    document.querySelectorAll('input[placeholder]').forEach(el => {
+      if (!el.dataset.noPlaceholder) el.dataset.noPlaceholder = el.getAttribute('placeholder') || '';
+      const original = el.dataset.noPlaceholder;
+      if (currentLang === 'en' && PLACEHOLDERS_EN[original]) el.setAttribute('placeholder', PLACEHOLDERS_EN[original]);
+      else if (currentLang === 'no') el.setAttribute('placeholder', original);
+    });
+
+    const langBtn = $('lang_btn');
+    if (langBtn) langBtn.textContent = currentLang === 'en' ? '🇬🇧 EN' : '🇳🇴 NO';
+    localStorage.setItem('rt_lang', currentLang);
+
+  }
+
+
+  function setupLanguageMenu() {
+    try { translatePage(currentLang || localStorage.getItem('rt_lang') || 'no'); } catch (e) {}
+  }
+
+  function rtToggleLanguage() {
+    const next = (currentLang === 'en') ? 'no' : 'en';
+    translatePage(next);
+  }
+  window.rtToggleLanguage = rtToggleLanguage;
+
+  // ── TABS ──────────────────────────────────────────────────────────────────
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      $(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ── EVENT LISTENERS ───────────────────────────────────────────────────────
+  document.querySelectorAll('input').forEach(el => {
+    el.addEventListener('input', () => { calc(); calcEstimate(); });
+  });
+  ['shoot_ci', 'shoot_filter'].forEach(id => {
+    const el = $(id);
+    if (el) el.addEventListener('input', () => { renderShootingTable(); calcEstimate(); });
+  });
+  ['est_ref_row','est_film'].forEach(id => {
+    const el = $(id);
+    if (el) el.addEventListener('change', () => { if(id === 'est_ref_row') loadEstimateReference(); calcEstimate(); });
+  });
+
+
+  function refreshTranslationsAfterRender() {
+    if (typeof translatePage === 'function') translatePage(currentLang || 'no');
+  }
+
+  const _rtOriginalCalc = calc;
+  calc = function() {
+    _rtOriginalCalc();
+    refreshTranslationsAfterRender();
+  };
+
+  const _rtOriginalRenderShootingTable = renderShootingTable;
+  renderShootingTable = function() {
+    _rtOriginalRenderShootingTable();
+    refreshTranslationsAfterRender();
+  };
+
+  if (typeof calcEstimate === 'function') {
+    const _rtOriginalCalcEstimate = calcEstimate;
+    calcEstimate = function() {
+      _rtOriginalCalcEstimate();
+      refreshTranslationsAfterRender();
+    };
+  }
+
+
+  // ── INIT ──────────────────────────────────────────────────────────────────
+  refreshShootingRows();
+  renderShootingDimButtons();
+  renderShootingTable();
+  populateEstimateRows();
+  calc();
+  calcEstimate();
+  setupLanguageMenu();
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var toggle = document.getElementById('theme_toggle');
+  if (!toggle) return;
+  try {
+    toggle.checked = localStorage.getItem('rt_theme') === 'light';
+  } catch (e) {}
+  toggle.addEventListener('change', function () {
+    try {
+      localStorage.setItem('rt_theme', toggle.checked ? 'light' : 'dark');
+    } catch (e) {}
+  });
+});
+</script>
+
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./service-worker.js').catch(function (err) {
+      console.log('Service worker registration failed:', err);
+    });
+  });
+}
+</script>
+
+</body>
+</html>
